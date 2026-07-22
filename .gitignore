@@ -1,0 +1,18 @@
+# Blocks all common virtual environment directory names and their contents
+.delegateaienv/
+
+# Blocks generated Python bytecode and runtime caches
+__pycache__/
+
+# Blocks desktop services and hidden OS database files
+.DS_Store
+.AppleDouble
+Thumbs.db
+ehthumbs.db
+Log.txt
+testapp.py
+testapp2.py
+apikey.txt
+
+# Blocks local configuration folders for popular editors
+.vscode/
