@@ -1,0 +1,20 @@
+{
+    "contacts": [
+        {
+            "name" : "Monika",
+            "phone" : "+91 7814662729"
+        },
+        {
+             "name" : "Mayank",
+             "phone" : "+91 9876442466"
+        },
+        {
+             "name" : "Mohit kumar",
+             "phone" : "+91 8569057618"
+        },
+        {
+             "name" : "Parneet",
+             "phone" : "+91 6239842105"
+        }
+    ]
+}

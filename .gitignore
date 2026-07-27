@@ -7,12 +7,10 @@ __pycache__/
 # Blocks desktop services and hidden OS database files
 .DS_Store
 .AppleDouble
+.env
 Thumbs.db
 ehthumbs.db
 Log.txt
-testapp.py
-testapp2.py
-apikey.txt
 
 # Blocks local configuration folders for popular editors
 .vscode/
