@@ -1,5 +1,5 @@
 from tools.database_tools import save_task_to_db
-from config import openai_client
+from core.llm_factory import LLMFactory
 import json
 
 # Save the Task in MongoDB
@@ -51,11 +51,10 @@ tools = [
 
 def agentic_save(input_list):
     
-    # Prompt the model with tools defined
-    response = openai_client.responses.create(
-        model="gpt-4o-mini",
-        tools=tools,
-        input=input_list,
+    # Use LLMFactory for response generation
+    response = LLMFactory.create_response(
+        messages=input_list,
+        tools=tools
     )  
 
     llm_output = response.model_dump_json(indent=2) # string
