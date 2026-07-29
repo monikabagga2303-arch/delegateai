@@ -1,18 +1,11 @@
-from database import DBHelper
+from tools.database_tools import save_task_to_db
 from config import openai_client
-import datetime
 import json
-
-# DB Initialization
-db_helper = DBHelper()
-db_helper.select_collection(collection_name='tasks')
 
 # Save the Task in MongoDB
 def save_task(task):
-    # Adding 2 more keys in task
-    task['status'] = 'pending'
-    task['created_at'] = datetime.datetime.now()
-    db_helper.save(task)
+    # Use the extracted tool for database operations
+    save_task_to_db(task)
 
     result = (
         f"Task saved successfully as **pending** \n\n",

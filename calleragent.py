@@ -1,6 +1,7 @@
 import datetime
-from database import tasks_collection, contacts_collection
-from config import elevenlabs_client, ELEVENLABS_AGENT_ID, ELEVENLABS_PHONE_NUMBER_ID
+from database import tasks_collection
+from tools.database_tools import find_contact_by_name, update_task_status
+from tools.telephony_tools import make_outbound_call, get_conversation_details
 
 def execute_pending_calls():
 
@@ -13,38 +14,35 @@ def execute_pending_calls():
                 }
                 ):
         print('task:', task)
-        contact = contacts_collection.find_one({'name': task['name'].lower()})
+        
+        # Use extracted tool for contact lookup
+        contact = find_contact_by_name(task['name'])
 
         if not contact:
-            tasks_collection.update_one(
-                {'_id': task['_id']},
-                {'$set': {'status': 'failed', 'error':'contact not found'}}
+            # Use extracted tool for task update
+            update_task_status(
+                task['_id'], 
+                {'status': 'failed', 'error': 'contact not found'}
             )
             result.append(f"Call Failed for {task['title']}. Contact Not Found {task['name']}")
 
         else:
-            response = elevenlabs_client.conversational_ai.twilio.outbound_call(
-                agent_id=ELEVENLABS_AGENT_ID,
-                agent_phone_number_id=ELEVENLABS_PHONE_NUMBER_ID,
+            # Use extracted tool for telephony
+            response = make_outbound_call(
                 to_number=contact['phone'],
-                conversation_initiation_client_data={
-                    'dynamic_variables':{
-                        'contact_name':task['name'],
-                        'task_summary':task['description'],
-                    }
-                }
+                contact_name=task['name'],
+                task_summary=task['description']
             )
 
-            tasks_collection.update_one(
-                            {'_id': task['_id']},
-                            {
-                                '$set': {
-                                    'status': 'calling', 
-                                    'called_at': datetime.datetime.now(),
-                                    'conversation_id': response.conversation_id
-                                }
-                            }
-                        )
+            # Use extracted tool for task update
+            update_task_status(
+                task['_id'],
+                {
+                    'status': 'calling', 
+                    'called_at': datetime.datetime.now(),
+                    'conversation_id': response.conversation_id
+                }
+            )
 
             result.append(f"Call Placed for {task['title']} to {task['name']}")
 
@@ -63,30 +61,22 @@ def fetch_conversation_status():
 
         print('task:', task)
 
-
-        conversation = elevenlabs_client.conversational_ai.conversations.get(
-            conversation_id=task['conversation_id']
-        )
+        # Use extracted tool for telephony status
+        conversation = get_conversation_details(task['conversation_id'])
 
         if conversation.status == 'done':
-            tasks_collection.update_one(
-                                        {'_id': task['_id']},
-                                        {
-                                            '$set': {
-                                                'status': 'completed', 
-                                            }
-                                        }
-                                    )
+            # Use extracted tool for task update
+            update_task_status(
+                task['_id'],
+                {'status': 'completed'}
+            )
 
         else:
-            tasks_collection.update_one(
-                                        {'_id': task['_id']},
-                                            {
-                                                '$set': {
-                                                        'status': 'pending', 
-                                                    }
-                                                }
-                                            )
+            # Use extracted tool for task update
+            update_task_status(
+                task['_id'],
+                {'status': 'pending'}
+            )
 
 
     for task in tasks_collection.find(
@@ -95,7 +85,6 @@ def fetch_conversation_status():
                     }
                     ):
 
-        # result.append(conversation.status)
         result.append(f"Task Completed: {task['title']} - {task['description']} - Called {task['name']} at {task['called_at']}")
 
     return result
